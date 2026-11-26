@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  API_ENDPOINTS,
   normalizeAvaResponse,
   normalizeCoachTopicResponse,
   normalizeGameDetailResponse,
@@ -11,6 +12,12 @@ import {
   normalizeStageResponse,
   resolveApiUrl,
 } from './aigameriaApi';
+import {
+  DEFAULT_SEQUENCES,
+  DEVICE_DEMO_PRESETS,
+  PS5_DEMO_PRESETS,
+} from '../modules/gamepad/data/devices';
+import { UI_COPY } from '../data/i18n';
 import {
   deriveAvaStyleVisualMood,
   resolveEffectiveHologramPhase,
@@ -222,3 +229,43 @@ test('normalizeAvaResponse parses Xbot.glb / Soldier.glb / Michelle.glb style_ke
   assert.equal(resolveEffectiveHologramPhase('idle', ava!.animationState), 'speaking');
   assert.equal(resolveEffectiveHologramPhase('listening', 'speaking'), 'listening');
 });
+
+test('API_ENDPOINTS centralizes all live FastAPI /api/v1/* routes cleanly', () => {
+  assert.equal(API_ENDPOINTS.games, '/api/v1/games');
+  assert.equal(API_ENDPOINTS.gameDetail('uncharted-4'), '/api/v1/games/uncharted-4');
+  assert.equal(
+    API_ENDPOINTS.coachTopic('uncharted-4', 'scotland-cross'),
+    '/api/v1/coach/uncharted-4/topics/scotland-cross',
+  );
+  assert.equal(
+    API_ENDPOINTS.stage('uncharted-4', 'scotland-cross'),
+    '/api/v1/stage/uncharted-4?topic=scotland-cross',
+  );
+  assert.equal(
+    API_ENDPOINTS.mediaStream('uncharted-4', 'scotland-cross'),
+    '/api/v1/media/stream/uncharted-4?topic=scotland-cross',
+  );
+  assert.equal(
+    API_ENDPOINTS.gamepad('uncharted-4', 'scotland-cross'),
+    '/api/v1/gamepad/uncharted-4?topic=scotland-cross',
+  );
+  assert.equal(API_ENDPOINTS.ava('uncharted-4'), '/api/v1/ava/uncharted-4');
+  assert.equal(API_ENDPOINTS.mediaAnalyze, '/api/v1/media/analyze');
+});
+
+test('Zero hardcoded gamepad combo presets or default sequences exist in frontend', () => {
+  assert.equal(PS5_DEMO_PRESETS.length, 0);
+  assert.equal(Object.keys(DEVICE_DEMO_PRESETS).length, 0);
+  for (const device of ['ps5', 'xbox', 'pc', 'ipad'] as const) {
+    assert.equal(DEFAULT_SEQUENCES[device].events.length, 0);
+    assert.equal(DEFAULT_SEQUENCES[device].duration_ms, 0);
+    assert.equal(DEFAULT_SEQUENCES[device].title, '');
+  }
+});
+
+test('UI_COPY.en maintains strict English purity (zero Persian/Arabic script or raw repo slugs)', () => {
+  const flatEn = JSON.stringify(UI_COPY.en);
+  assert.equal(/[\u0600-\u06FF]/.test(flatEn), false);
+  assert.equal(/Petros-|Aipetros|Ai-petros/i.test(flatEn), false);
+});
+
