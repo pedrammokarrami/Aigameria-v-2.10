@@ -46,6 +46,9 @@ import { BottomActionDock } from './components/BottomActionDock';
 import { AvaHologramDrawer } from './components/AvaHologramDrawer';
 import { MediaUploadModal } from './components/MediaUploadModal';
 import { TimingSimulatorDrawer } from './components/TimingSimulatorDrawer';
+import { DomainSwitcher, type EcosystemDomain } from './components/DomainSwitcher';
+import { CinemaHubScreen } from './modules/cinema/CinemaHubScreen';
+import { MusicHubScreen } from './modules/music/MusicHubScreen';
 
 declare global {
   interface Window {
@@ -67,6 +70,7 @@ export default function App() {
     [],
   );
 
+  const [activeDomain, setActiveDomain] = useState<EcosystemDomain>('gaming');
   const [state, dispatch] = useReducer(appReducer, undefined, createInitialAppState);
   const [timingProfile, setTimingProfile] = useState<TimingSimulationProfile>(
     initialTiming.profile,
@@ -533,6 +537,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div
         dir={isRtl ? 'rtl' : 'ltr'}
+        data-domain={activeDomain}
         data-screen={state.mediaAnalyzing ? 'analyzing' : state.screen}
         data-media-analyzing={state.mediaAnalyzing ? 'true' : 'false'}
         data-language={state.language}
@@ -540,6 +545,25 @@ export default function App() {
         data-timing-preset={timingProfile.presetId}
         className="min-h-screen w-full overflow-x-clip bg-[#07090D] text-slate-100"
       >
+        {/* Top-Level VisionOS Ecosystem Switcher (Gaming default | Cinema | Music) */}
+        <DomainSwitcher
+          activeDomain={activeDomain}
+          language={state.language}
+          onChangeDomain={setActiveDomain}
+        />
+
+        {activeDomain === 'cinema' ? (
+          <CinemaHubScreen
+            language={state.language}
+            onSetLanguage={(language) => dispatch({ type: 'SET_LANGUAGE', language })}
+          />
+        ) : activeDomain === 'music' ? (
+          <MusicHubScreen
+            language={state.language}
+            onSetLanguage={(language) => dispatch({ type: 'SET_LANGUAGE', language })}
+          />
+        ) : (
+          <>
         {state.mediaAnalyzing ? (
           <div
             key="analyzing-blank"
@@ -704,6 +728,8 @@ export default function App() {
             triggerReplayLoad();
           }}
         />
+          </>
+        )}
       </div>
     </MotionConfig>
   );
