@@ -24,5 +24,17 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist"]
+  "include": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "src/modules/visor/**/*.ts",
+    "src/modules/visor/**/*.tsx",
+    "src/modules/isometric/**/*.ts",
+    "src/modules/isometric/**/*.tsx",
+    "src/modules/social/**/*.ts",
+    "src/modules/social/**/*.tsx",
+    "src/motion/**/*.ts",
+    "src/types/**/*.ts"
+  ],
+  "exclude": ["dist", "**/*.test.ts"]
 }

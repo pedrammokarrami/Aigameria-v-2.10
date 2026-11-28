@@ -85,6 +85,61 @@ async function startServer() {
     res.json({ ok: true, app: 'AIGAMERIA', videoCacheTtlSeconds: VIDEO_CACHE_TTL_SECONDS });
   });
 
+  // Safe header check for external explorer URLs (prevents blank white CSP-blocked iframes)
+  app.get('/api/check-embed', async (req, res) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      return res.status(400).json({ embeddable: false, reason: 'invalid-url' });
+    }
+    if (parsed.protocol !== 'https:') {
+      return res.status(400).json({ embeddable: false, reason: 'https-only' });
+    }
+    const host = parsed.hostname.toLowerCase();
+    // Block localhost, IP literals, and internal hostnames (SSRF defense)
+    if (
+      host === 'localhost' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      /^\d+\.\d+\.\d+\.\d+$/.test(host) ||
+      host.includes(':')
+    ) {
+      return res.status(400).json({ embeddable: false, reason: 'disallowed-host' });
+    }
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3500);
+      const upstream = await fetch(parsed.toString(), {
+        method: 'HEAD',
+        redirect: 'follow',
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      const xfo = (upstream.headers.get('x-frame-options') || '').toLowerCase();
+      const csp = (upstream.headers.get('content-security-policy') || '').toLowerCase();
+      const frameAncestorsMatch = csp.match(/frame-ancestors\s+([^;]+)/i);
+      const frameAncestors = frameAncestorsMatch ? frameAncestorsMatch[1].trim() : '';
+
+      if (xfo.includes('deny') || xfo.includes('sameorigin')) {
+        return res.json({ embeddable: false, reason: `X-Frame-Options: ${xfo}` });
+      }
+      if (
+        frameAncestors &&
+        (frameAncestors.includes("'none'") ||
+          frameAncestors.includes("'self'") ||
+          !frameAncestors.includes('*'))
+      ) {
+        return res.json({ embeddable: false, reason: `CSP frame-ancestors: ${frameAncestors}` });
+      }
+      return res.json({ embeddable: true });
+    } catch {
+      return res.json({ embeddable: false, reason: 'probe-unreachable' });
+    }
+  });
+
   const v1Upstream =
     process.env.AIGAMERIA_API_UPSTREAM ||
     process.env.UPSTREAM_API_BASE_URL ||

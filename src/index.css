@@ -1,46 +1,170 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Vazirmatn", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
   color-scheme: dark;
-  --obsidian-base: #07090d;
-  --obsidian-elevated: #0d1118;
-  --titanium-surface: #131823;
-  --titanium-raised: #1a2130;
-  --titanium-border: rgba(226, 232, 240, 0.09);
+  --obsidian-base: #04060b;
+  --obsidian-elevated: #080d16;
+  --titanium-surface: #0e1420;
+  --titanium-raised: #161f30;
+  --titanium-border: rgba(226, 232, 240, 0.08);
   --accent-ice: #38bdf8;
-  --accent-amber: #f59e0b;
+  --accent-amber: #e2b857;
+  --visor-gold: #e5c16c;
+  --visor-cobalt: #3b7bff;
+  --visor-aurora: #34d399;
 }
 
 html,
 body,
 #root {
+  height: 100%;
   min-height: 100%;
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
   background-color: var(--obsidian-base);
-  color: #f1f5f9;
+  color: #f3f6fb;
   font-family: var(--font-sans);
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
 }
 
 [dir="rtl"] {
-  font-family: "Vazirmatn", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Vazirmatn", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 .font-display {
   font-family: var(--font-display);
 }
 
+.font-visor-script {
+  font-family: "Cormorant Garamond", "Vazirmatn", Georgia, serif;
+  font-style: italic;
+  font-feature-settings: "liga" 1, "swsh" 1;
+}
+
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Organic Raw Silk Micro-Weave & Ambient Liquid Glass */
+.raw-silk-veil {
+  background-image:
+    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(52, 211, 153, 0.07), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 85% 38%, rgba(229, 193, 108, 0.075), transparent 62%),
+    radial-gradient(ellipse 65% 60% at 15% 65%, rgba(59, 123, 255, 0.095), transparent 64%),
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      28deg,
+      rgba(148, 163, 184, 0.012) 0px,
+      rgba(148, 163, 184, 0.012) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+}
+
+.visor-liquid-ribbon {
+  background: linear-gradient(
+    115deg,
+    rgba(9, 16, 29, 0.72) 0%,
+    rgba(18, 29, 52, 0.5) 48%,
+    rgba(30, 26, 18, 0.44) 100%
+  );
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.2),
+    0 18px 48px rgba(0, 4, 14, 0.55);
+}
+
+/* True anti-box, feather-edged translucent silk ribbon unrolling from map pins */
+.visor-silk-unfurl {
+  background: linear-gradient(
+    102deg,
+    rgba(7, 14, 28, 0.62) 0%,
+    rgba(13, 24, 46, 0.46) 52%,
+    rgba(34, 28, 18, 0.28) 84%,
+    rgba(10, 16, 28, 0.04) 100%
+  );
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.22),
+    0 12px 34px rgba(0, 4, 14, 0.36);
+}
+
+.visor-frosted-orb {
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(14, 22, 38, 0.55) 62%,
+    rgba(6, 10, 18, 0.72) 100%
+  );
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 10px 30px rgba(0, 0, 0, 0.52);
+}
+
+@keyframes auroraDrift {
+  0%,
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(-47%, -52%, 0) scale(1.12);
+    opacity: 0.96;
+  }
+}
+
+.animate-aurora-breathe {
+  animation: auroraDrift 6.5s ease-in-out infinite;
+}
+
+@keyframes routeShimmer {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-route-shimmer {
+  animation: routeShimmer 2.8s linear infinite;
+}
+
+@keyframes organicRipple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0.08;
+  }
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+.animate-organic-ripple {
+  animation: organicRipple 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .brushed-titanium {
